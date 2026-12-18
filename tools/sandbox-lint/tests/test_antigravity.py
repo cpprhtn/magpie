@@ -80,10 +80,44 @@ def test_required_rules_follow_the_claude_baseline() -> None:
     assert "write_file(.agents/hooks.json)" in deny
     for path in (".aws", ".config/gcloud", ".azure", ".config/apache-magpie/cloud"):
         assert f"write_file(~/{path})" in deny
+    # Every home Edit deny in the baseline reaches Antigravity's native file tools,
+    # which the agent-guard hook never sees.
+    for path in (".config/apache-magpie", ".config/husky", ".local/share/apache-magpie", ".config/uv"):
+        assert f"write_file(~/{path})" in deny
+    for path in (
+        ".apache-magpie-overrides",
+        ".git/apache-magpie",
+        ".svn/apache-magpie",
+        ".apache-magpie-local",
+    ):
+        assert f"write_file({path}/tools/vetted-ops)" in deny
+    assert len(deny) == len(set(deny))
     assert "command(git push)" in ask
     assert "command(gh pr create)" in ask
     assert ask.count(GH_API_MUTATION) == 1
     assert not any("~/.claude" in rule for rule in deny + ask)
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [
+        "Edit(~/.claude/scripts/**)",
+        "Edit(.claude/settings.json)",
+        "Edit(tools/agent-isolation/claude-settings.local.template.json)",
+    ],
+)
+def test_claude_only_edit_denies_are_not_required(rule: str) -> None:
+    baseline = {"permissions": {"deny": [rule]}}
+    deny, _ = required_rules(baseline)
+    assert not any("claude" in r for r in deny)
+
+
+def test_a_missing_vetted_ops_write_deny_is_reported() -> None:
+    settings = copy.deepcopy(SETTINGS)
+    settings["permissions"]["deny"].remove("write_file(.git/apache-magpie/tools/vetted-ops)")
+    assert check_antigravity_settings(settings, BASELINE) == [
+        "settings.json: permissions.deny is missing write_file(.git/apache-magpie/tools/vetted-ops)"
+    ]
 
 
 def test_absolute_home_paths_match_the_shipped_form() -> None:

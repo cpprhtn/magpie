@@ -193,6 +193,7 @@ Rules apply with **Deny > Ask > Allow** precedence, on top of the account's perm
 | Listed credential and export commands, such as `curl`, `gh auth token`, cloud CLIs | Deny. |
 | Credential directories (`~/.ssh`, `~/.aws`, `~/.config/gh`, …) and `.env` files | Deny for native tools and the sandbox. |
 | Writes to Antigravity's settings, hooks, MCP, global skills and rules, or `.agents/hooks.json` (and the legacy `.agent/` spellings) | Deny. Antigravity also write-protects `.agents/` for sandboxed commands. |
+| Native writes to the paths Claude Code's `Edit` denies protect: Magpie's user config (`~/.config/apache-magpie`), the vetted-operations overrides in a checkout, git-hook manager homes (`~/.config/husky`), uv's config and the tool caches | Deny. The agent-guard hook sees only `run_command`, so these rules are what keeps the native file tools off them; `sandbox-lint` derives them from the Claude Code baseline. A linked worktree's vetted-operations overrides, which live in the main checkout's `.git`, are not covered. |
 | URL reads, browser actions, MCP tools | Ask, except the listed `read_url` domains. |
 
 Command rules match word by word as a literal prefix.

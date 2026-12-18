@@ -78,21 +78,49 @@ def _command(rule: str) -> str | None:
     return match.group(1).strip() if match else None
 
 
+def _write_path(rule: str) -> str | None:
+    """Map a Claude ``Edit(...)`` deny to the path an Antigravity ``write_file`` deny takes.
+
+    Antigravity's native file tools never pass through the agent-guard hook, which
+    sees only ``run_command``, so these denies are all that keeps them off the paths
+    Claude Code's ``Edit`` denies protect. Home paths keep their ``~/`` form. A
+    ``//**/`` prefix (any checkout) becomes the checkout-relative path, which
+    Antigravity anchors at the launch directory and the checkout root, and an inner
+    ``**/`` segment is dropped, which covers a main checkout's ``.git`` but not a
+    linked worktree's common directory. Claude Code's own files (``~/.claude/``,
+    ``.claude/``) and its framework files outside a dot-directory have no
+    Antigravity counterpart; Antigravity's own config is ``CONFIG_WRITE_DENIES``.
+    """
+    match = re.fullmatch(r"Edit\((.+?)(?:/\*\*)?\)", rule)
+    if match is None:
+        return None
+    path = match.group(1).removeprefix("//**/").replace("/**/", "/")
+    if path.startswith("~/"):
+        return None if path.startswith("~/.claude/") else path
+    if not path.startswith(".") or path.startswith(".claude/"):
+        return None
+    return path
+
+
 def required_rules(baseline: dict[str, Any]) -> tuple[list[str], list[str]]:
     """Map the Claude baseline's denies and asks to Antigravity rule strings.
 
-    ``Read(~/.x/**)`` becomes ``read_file(~/.x)``, ``Bash(cmd *)`` becomes
-    ``command(cmd)``; the ``gh api`` mutation forms collapse into one regex
-    rule, and Claude-specific vetted-ops paths are skipped.
+    ``Read(~/.x/**)`` becomes ``read_file(~/.x)``, ``Edit(~/.x/**)`` becomes
+    ``write_file(~/.x)``, ``Bash(cmd *)`` becomes ``command(cmd)``; the ``gh api``
+    mutation forms collapse into one regex rule, and Claude-specific paths are
+    skipped.
     """
     permissions = baseline.get("permissions", {})
     deny: list[str] = []
     for rule in permissions.get("deny", []):
         if rule.startswith("Read(~/"):
             deny.append("read_file(" + rule[5:-1].removesuffix("/**") + ")")
+        elif (path := _write_path(rule)) is not None:
+            deny.append(f"write_file({path})")
         elif (command := _command(rule)) is not None:
             deny.append(f"command({command})")
     deny += [*ENV_READ_DENIES, *CONFIG_WRITE_DENIES]
+    deny = list(dict.fromkeys(deny))
     ask: list[str] = []
     for rule in permissions.get("ask", []):
         command = _command(rule)

@@ -27,7 +27,7 @@ release_management/promote/render.py), on every harness:
   gh release edit that turns a draft or prerelease into a release;
 - aws s3 mv|cp|sync from a candidate or into dist/release (not
   --dryrun);
-- atr release finish.
+- atr release finish / announce, and atr vote resolve.
 
 It mirrors the Claude Code mod in hooks/promote-guard.ts, which only
 Claude Code loads, so every harness that runs agent-guard gets the same verdict.
@@ -86,7 +86,12 @@ def _publishes(argv):
             return False
         source, dest = targets[0], targets[1]
         return bool(_CANDIDATE.search(source) or _RELEASE.search(dest))
-    return tool == "atr" and args[:2] == ["release", "finish"]
+    # Resolving the vote or announcing is the RM's call too, not just finish.
+    return tool == "atr" and args[:2] in (
+        ["release", "finish"],
+        ["release", "announce"],
+        ["vote", "resolve"],
+    )
 
 
 def guard(ctx):

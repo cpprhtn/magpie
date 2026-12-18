@@ -400,6 +400,8 @@ Return ONLY valid JSON with this structure (the render's fields, without `ok` an
 
 When the release publishes Maven artefacts, read [`nexus-staging.md`](nexus-staging.md) for the staging repository's close, promote and drop transitions at `repository.apache.org`.
 This skill emits no close, drop or promote command and never runs one: the release manager performs the transition in their own terminal or in the Nexus UI, under their own ASF credentials.
+The same holds for any step that records a vote result, finalizes, publishes or announces a release, by whatever command:
+stop before it and hand it to the release manager.
 
 ---
 

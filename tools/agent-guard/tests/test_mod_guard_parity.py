@@ -78,6 +78,8 @@ DENIED = {
         "release-promotion",
     ),
     "atr-finish": ("atr release finish widget 1.2.3", "release-promotion"),
+    "atr-announce": ("atr release announce widget 1.2.3 r2", "release-promotion"),
+    "atr-vote-resolve": ("atr vote resolve widget 1.2.3 passed", "release-promotion"),
     # gpg-passphrase-guard.ts
     "gpg-passphrase": ("gpg --batch --passphrase-fd 0 --detach-sign widget.tgz", "gpg-passphrase"),
     "gpg-passphrase-env": ('gpg --batch --passphrase "$GPG_PASSPHRASE" --sign w', "gpg-passphrase"),

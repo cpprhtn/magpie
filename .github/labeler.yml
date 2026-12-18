@@ -465,6 +465,118 @@ family:utilities:
           - 'tools/skill-evals/evals/skill-reconciler/**'
           - 'tools/skill-evals/evals/write-skill/**'
 
+harness:aider:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/aider.md'
+
+harness:antigravity:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/antigravity.md'
+          - 'plugins/magpie-agent-guard/tools/agent-guard/src/agent_guard/harnesses/antigravity.py'
+          - 'tools/agent-guard/src/agent_guard/harnesses/antigravity.py'
+          - 'tools/agent-guard/tests/test_antigravity.py'
+          - 'tools/agent-isolation/antigravity/**'
+          - 'tools/agent-isolation/tests/test_agy_iso.py'
+          - 'tools/sandbox-lint/src/sandbox_lint/antigravity.py'
+          - 'tools/sandbox-lint/tests/test_antigravity.py'
+
+harness:claude:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'plugins/magpie-agent-guard/tools/agent-guard/src/agent_guard/harnesses/claude.py'
+          - 'tools/agent-guard/src/agent_guard/harnesses/claude.py'
+          - 'tools/agent-isolation/tests/test_claude_iso.py'
+
+harness:codex:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/codex.md'
+          - 'plugins/magpie-agent-guard/tools/agent-guard/src/agent_guard/harnesses/codex.py'
+          - 'tools/agent-guard/src/agent_guard/harnesses/codex.py'
+          - 'tools/agent-guard/tests/test_codex.py'
+          - 'tools/sandbox-lint/src/sandbox_lint/codex.py'
+          - 'tools/sandbox-lint/tests/test_codex.py'
+
+harness:copilot:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/copilot.md'
+          - 'plugins/magpie-agent-guard/tools/agent-guard/src/agent_guard/harnesses/copilot.py'
+          - 'tools/agent-guard/src/agent_guard/harnesses/copilot.py'
+          - 'tools/agent-guard/tests/test_copilot.py'
+
+harness:cursor:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/cursor.md'
+
+harness:freehand:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/freehand.md'
+          - 'plugins/magpie-agent-guard/tools/agent-guard/src/agent_guard/harnesses/freehand.py'
+          - 'tools/agent-guard/src/agent_guard/harnesses/freehand.py'
+          - 'tools/agent-guard/tests/test_freehand.py'
+
+harness:goose:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/goose.md'
+          - 'tools/agent-guard/tests/test_goose.py'
+          - 'tools/agent-isolation/goose/**'
+
+harness:grok:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/grok.md'
+          - 'plugins/magpie-agent-guard/tools/agent-guard/src/agent_guard/harnesses/grok.py'
+          - 'tools/agent-guard/src/agent_guard/harnesses/grok.py'
+          - 'tools/agent-guard/tests/test_grok.py'
+
+harness:junie:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/junie.md'
+          - 'plugins/magpie-agent-guard/tools/agent-guard/src/agent_guard/harnesses/junie.py'
+          - 'tools/agent-guard/src/agent_guard/harnesses/junie.py'
+          - 'tools/agent-guard/tests/test_junie.py'
+
+harness:kiro:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/kiro.md'
+          - 'plugins/magpie-agent-guard/tools/agent-guard/src/agent_guard/harnesses/kiro.py'
+          - 'tools/agent-guard/src/agent_guard/harnesses/kiro.py'
+          - 'tools/agent-guard/tests/test_kiro.py'
+          - 'tools/agent-isolation/tests/test_kiro_iso.py'
+          - 'tools/sandbox-lint/src/sandbox_lint/kiro.py'
+          - 'tools/sandbox-lint/tests/test_kiro.py'
+
+harness:local-llm:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/local-llm.md'
+
+harness:opencode:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/opencode.md'
+          - 'plugins/magpie-agent-guard/tools/agent-guard/src/agent_guard/harnesses/opencode.py'
+          - 'tools/agent-guard/src/agent_guard/harnesses/opencode.py'
+          - 'tools/agent-guard/tests/test_opencode.py'
+          - 'tools/agent-isolation/tests/test_opencode_iso.py'
+          - 'tools/sandbox-lint/src/sandbox_lint/opencode.py'
+          - 'tools/sandbox-lint/tests/test_opencode.py'
+
+harness:pi:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/adapters/harnesses/pi.md'
+          - 'tools/agent-guard/tests/test_pi.py'
+          - 'tools/agent-isolation/pi/**'
+
 contract:body-field:
   - any:
       - changed-files:

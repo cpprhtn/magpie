@@ -76,7 +76,29 @@ EXCLUDES: dict[str, tuple[str, ...]] = {
 LABELS_LIMIT = 20
 
 TAXONOMY_RELPATH = Path("docs") / "labels-and-capabilities.md"
-_ALL_TAXONOMY_RE = re.compile(r"^\| `((?:family|capability|contract|substrate):[a-z0-9-]+)` \|", re.MULTILINE)
+_ALL_TAXONOMY_RE = re.compile(
+    r"^\| `((?:family|capability|contract|substrate|harness):[a-z0-9-]+)` \|", re.MULTILINE
+)
+_HARNESS_TAXONOMY_RE = re.compile(r"^\| `(harness:[a-z0-9-]+)` \|", re.MULTILINE)
+
+# The files that belong to one agent harness, `{n}` being its name: the adapter
+# page, the agent-guard adapter (and the copy the plugin ships), the sandbox-lint
+# checker, the isolation profile, and their tests. A harness label covers those of
+# them that exist, so a change to one harness's wiring is labelled with that
+# harness and a reviewer who knows it can be found, while the shared engine and
+# the parity tests stay unlabelled by harness.
+HARNESS_GLOBS = (
+    "docs/adapters/harnesses/{n}.md",
+    "tools/agent-guard/src/agent_guard/harnesses/{n}.py",
+    "plugins/magpie-agent-guard/tools/agent-guard/src/agent_guard/harnesses/{n}.py",
+    "tools/agent-guard/tests/test_{n}.py",
+    "tools/sandbox-lint/src/sandbox_lint/{n}.py",
+    "tools/sandbox-lint/tests/test_{n}.py",
+    "tools/agent-isolation/{n}/**",
+    "tools/agent-isolation/tests/test_{n}_iso.py",
+)
+# Harnesses whose files use a short name somewhere.
+HARNESS_ALIASES: dict[str, tuple[str, ...]] = {"antigravity": ("agy",)}
 _CONFIG_LABEL_RE = re.compile(r"^([a-z]+:[a-z0-9-]+):$", re.MULTILINE)
 
 # Taxonomy labels that are deliberately applied by hand, never from paths.
@@ -242,6 +264,25 @@ def load_path_rules(root: Path) -> dict[str, list[str]]:
     return out
 
 
+def load_harness_rules(root: Path) -> dict[str, list[str]]:
+    """Map each `harness:*` taxonomy label to the existing files of that harness."""
+    doc = root / TAXONOMY_RELPATH
+    labels = _HARNESS_TAXONOMY_RE.findall(doc.read_text(encoding="utf-8")) if doc.is_file() else []
+    rules: dict[str, list[str]] = {}
+    for label in labels:
+        name = label.removeprefix("harness:")
+        globs = []
+        for alias in (name, *HARNESS_ALIASES.get(name, ())):
+            for pattern in HARNESS_GLOBS:
+                glob = pattern.format(n=alias)
+                exists = (root / glob[:-3]).is_dir() if glob.endswith("/**") else (root / glob).is_file()
+                if exists:
+                    globs.append(glob)
+        if globs:
+            rules[label] = sorted(globs)
+    return rules
+
+
 def render(by_label: dict[str, list[str]], path_rules: dict[str, list[str]] | None = None) -> str:
     lines = [HEADER.rstrip("\n"), f"changed-files-labels-limit: {LABELS_LIMIT}", ""]
     for label in sorted(path_rules or {}):
@@ -322,7 +363,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if problems else 0
 
     path = args.root / CONFIG_RELPATH
-    expected = render(load_capabilities(args.root), load_path_rules(args.root))
+    expected = render(
+        load_capabilities(args.root), load_path_rules(args.root) | load_harness_rules(args.root)
+    )
     current = path.read_text(encoding="utf-8") if path.is_file() else ""
     if current == expected:
         return 0

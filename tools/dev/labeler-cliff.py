@@ -115,7 +115,8 @@ def main(argv: list[str] | None = None) -> int:
     root = args.root or gen.REPO_ROOT
     files = [line.strip() for line in sys.stdin if line.strip()]
     existing = {label.strip() for label in args.labels.split(",") if label.strip()}
-    labels = matched_labels(gen.load_path_rules(root), gen.load_capabilities(root), gen.EXCLUDES, files)
+    rules = gen.load_path_rules(root) | gen.load_harness_rules(root)
+    labels = matched_labels(rules, gen.load_capabilities(root), gen.EXCLUDES, files)
     new = labels - existing
     if args.count:
         print(len(new))

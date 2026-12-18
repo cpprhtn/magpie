@@ -217,6 +217,35 @@ harness-neutral when it is `agnostic` or supports two or more harnesses.
 | `mode:cross-cutting` | Spans multiple modes |
 | `mode:platform` | Substrate / infra — not a mode (sandbox, CI, validators) |
 
+### 5. `harness:*` — agent harness (path-derived)
+
+One label per agent harness. The labeler applies it when a change touches that
+harness's own wiring: its adapter page under `docs/adapters/harnesses/`, its
+agent-guard adapter, its sandbox-lint checker, its isolation profile, or their
+tests (the list is `HARNESS_GLOBS` in
+[`tools/dev/generate-labeler-config.py`](../tools/dev/generate-labeler-config.py)).
+The shared guard engine and the cross-harness parity tests carry no harness
+label, because a change there is meant to behave the same on every harness.
+Filter on a harness label to find the changes a reviewer who runs that harness
+should check.
+
+| Label | Harness |
+|---|---|
+| `harness:aider` | Aider |
+| `harness:antigravity` | Antigravity (`agy`) |
+| `harness:claude` | Claude Code |
+| `harness:codex` | Codex |
+| `harness:copilot` | Copilot |
+| `harness:cursor` | Cursor |
+| `harness:freehand` | Freehand |
+| `harness:goose` | Goose |
+| `harness:grok` | Grok |
+| `harness:junie` | Junie |
+| `harness:kiro` | Kiro |
+| `harness:local-llm` | Local LLM runtimes |
+| `harness:opencode` | OpenCode |
+| `harness:pi` | Pi |
+
 ### Standalone labels
 
 `marketing` (branding artefacts), `dependencies` (dependency-update

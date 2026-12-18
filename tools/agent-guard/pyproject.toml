@@ -65,3 +65,21 @@ testpaths = ["tests"]
 # via `uv run --directory <member> --project . python -m <tool>` — see
 # tools/dev/run-workspace-check.sh.
 dev = ["magpie-dev"]
+
+[tool.magpie.checks]
+# Repository files consumed by this member's tests (paths are repo-relative).
+# The contributed skill guards are run through every harness adapter by
+# tests/test_mod_guard_parity.py and tests/test_skill_guards.py, so a change to
+# one must run those tests even though the guard lives outside this member.
+# The rest are the literal profiles tests/test_protected_home_parity.py holds
+# to the shared protected-home list, and the terms the scrub guard mirrors.
+reads = [
+  "plugins/*/skills/*/guards/*.py",
+  "tools/agent-isolation/agent-iso.sh",
+  "tools/agent-isolation/antigravity/settings.json",
+  "tools/sandbox-lint/expected.json",
+  "tools/sandbox-lint/src/sandbox_lint/__init__.py",
+  "docs/adapters/harnesses/junie.md",
+  "docs/setup/secure-agent-setup.md",
+  "tools/vcs/src/magpie_vcs/publication.py",
+]

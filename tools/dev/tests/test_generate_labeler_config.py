@@ -189,3 +189,32 @@ def test_coverage_flags_a_rule_for_an_undefined_label(tmp_path: Path) -> None:
 
 def test_committed_config_covers_every_taxonomy_label() -> None:
     assert mod.coverage_problems(mod.REPO_ROOT) == []
+
+
+def test_harness_label_covers_only_that_harness_files(tmp_path: Path) -> None:
+    (tmp_path / "docs" / "adapters" / "harnesses").mkdir(parents=True)
+    (tmp_path / "docs" / "labels-and-capabilities.md").write_text(
+        "| `harness:antigravity` | Antigravity |\n| `harness:cursor` | Cursor |\n| `harness:ghost` | none |\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "docs" / "adapters" / "harnesses" / "antigravity.md").write_text("x", encoding="utf-8")
+    (tmp_path / "docs" / "adapters" / "harnesses" / "cursor.md").write_text("x", encoding="utf-8")
+    (tmp_path / "tools" / "agent-isolation" / "antigravity").mkdir(parents=True)
+    (tmp_path / "tools" / "agent-isolation" / "tests").mkdir(parents=True)
+    (tmp_path / "tools" / "agent-isolation" / "tests" / "test_agy_iso.py").write_text("x", encoding="utf-8")
+    rules = mod.load_harness_rules(tmp_path)
+    assert rules["harness:antigravity"] == [
+        "docs/adapters/harnesses/antigravity.md",
+        "tools/agent-isolation/antigravity/**",
+        "tools/agent-isolation/tests/test_agy_iso.py",
+    ]
+    assert rules["harness:cursor"] == ["docs/adapters/harnesses/cursor.md"]
+    # A label with no files gets no rule, so --check-coverage reports it.
+    assert "harness:ghost" not in rules
+
+
+def test_the_shared_engine_carries_no_harness_label() -> None:
+    rules = mod.load_harness_rules(mod.REPO_ROOT)
+    assert len(rules) >= 10
+    for globs in rules.values():
+        assert "tools/agent-guard/src/agent_guard/__init__.py" not in globs

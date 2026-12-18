@@ -198,10 +198,12 @@ def test_guard_dirs_deduplicates_symlinks(tmp_path, monkeypatch):
     assert resolved_dirs.count(real_dir.resolve()) == 1
 
 
-def _install(cache: Path, plugin: str, version: str, *guard_skills: str) -> Path:
+def _install(
+    cache: Path, plugin: str, version: str, *guard_skills: str, marker: str = ".claude-plugin"
+) -> Path:
     """Lay out one plugin the way a marketplace caches it: ``<plugin>/<version>/``."""
     root = cache / plugin / version
-    (root / ".claude-plugin").mkdir(parents=True)
+    (root / marker).mkdir(parents=True)
     for skill in guard_skills:
         (root / "skills" / skill / "guards").mkdir(parents=True)
     return root
@@ -231,6 +233,23 @@ def test_marketplace_install_discovers_sibling_family_plugin_guards(tmp_path, mo
     assert module.framework_root() is None
     assert module.guard_dirs()[:2] == [
         cache / "magpie-pr-management" / "1.2.0" / "skills" / "pr-triage" / "guards",
+        cache / "magpie-security" / "1.2.0" / "skills" / "issue-fix" / "guards",
+    ]
+
+
+def test_codex_install_discovers_family_plugin_guards(tmp_path, monkeypatch):
+    """A Codex cache may carry only each plugin's ``.codex-plugin`` manifest. The
+    family plugins' skill guards are found there too, or a Codex session would run
+    without the security, release and disclosure guards a Claude session gets."""
+    cache = tmp_path / "codex" / "plugins" / "apache-magpie"
+    engine = _install(cache, "magpie-agent-guard", "1.2.0", marker=".codex-plugin")
+    _install(cache, "magpie-security", "1.2.0", "issue-fix", marker=".codex-plugin")
+    _install(cache, "magpie-release-management", "1.2.0", "promote", marker=".codex-plugin")
+    module = _load_engine_from(engine, monkeypatch)
+
+    assert module.framework_root() is None
+    assert module.guard_dirs()[:2] == [
+        cache / "magpie-release-management" / "1.2.0" / "skills" / "promote" / "guards",
         cache / "magpie-security" / "1.2.0" / "skills" / "issue-fix" / "guards",
     ]
 

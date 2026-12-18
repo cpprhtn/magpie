@@ -61,6 +61,11 @@ def _wire_skill_guards(monkeypatch):
         "MAGPIE_GUARD_DIRS",
         f"{TRIAGE_GUARDS}{os.pathsep}{SECURITY_GUARDS}{os.pathsep}{SETUP_GUARDS}",
     )
+    # The public-surface scrub shares the security guard directory and scans the same
+    # `gh pr` text with the wider embargo list; it has its own suite
+    # (test_mod_guard_parity.py). Its session switch keeps it out of these tests, which
+    # pin what each of the guards above decides on its own.
+    monkeypatch.setenv("MAGPIE_ALLOW_EMBARGO_TERMS", "1")
 
 
 def fake_run(handler):

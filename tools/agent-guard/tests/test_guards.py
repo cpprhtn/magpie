@@ -308,7 +308,10 @@ def test_commit_message_file_follows_the_convention(tmp_path):
         "git commit -F -",  # stdin: nothing to read ahead of time
     ],
 )
-def test_commit_message_file_without_coauthor_allowed(tmp_path, command):
+def test_commit_message_file_without_coauthor_allowed(tmp_path, command, monkeypatch):
+    # Only the trailer rule is under test: the public-surface scrub refuses an unreadable
+    # or stdin message on its own (test_mod_guard_parity.py), so its session switch is set.
+    monkeypatch.setenv("MAGPIE_ALLOW_EMBARGO_TERMS", "1")
     repo = _attribution_repo(tmp_path)
     (repo / "msg.txt").write_text("subject\n\nGenerated-by: Claude Code\n")
     assert dispatch(command, cwd=str(repo)) is None

@@ -3903,7 +3903,13 @@ BUILTIN_GUARDS: tuple[Callable[[Segment, str | None], str | None], ...] = (
 # inspected too, as `vetted-op:<operation>`: it runs the same `gh pr edit` a
 # guard enforces, so moving the call into the operation must not move it out
 # of the guard's sight.
-GUARDED_HEADS = _DOCKER_HEADS | frozenset({"gh", "git", "lefthook"})
+#
+# The release-custody tools (`gpg`, `svn`, `svnmucc`, `aws`, `atr`) are
+# inspected too, so the skill guards that keep the signing key and a release's
+# publication with the release manager run on every harness, not only in a
+# Claude Code mod that the other harnesses never load.
+RELEASE_CUSTODY_HEADS = frozenset({"gpg", "gpg2", "svn", "svnmucc", "aws", "atr"})
+GUARDED_HEADS = _DOCKER_HEADS | RELEASE_CUSTODY_HEADS | frozenset({"gh", "git", "lefthook"})
 
 # Colon-separated extra guard directories, searched before the discovered ones.
 # Skill-owned guards no longer need it (``framework_root`` finds them in place);
@@ -4382,13 +4388,24 @@ def installed_plugin_guard_dirs() -> list[Path]:
     return dirs
 
 
+#: The manifest directories that mark an installed plugin's version directory:
+#: Claude Code's, and Codex's for a plugin that ships only a Codex manifest. A
+#: cache with either is read the same way, so a harness's own manifest layout
+#: cannot hide the family plugins' skill guards from the engine.
+PLUGIN_MANIFEST_DIRS = (".claude-plugin", ".codex-plugin")
+
+
+def _is_plugin_dir(path: Path) -> bool:
+    return any((path / marker).is_dir() for marker in PLUGIN_MANIFEST_DIRS)
+
+
 def _installed_family_plugins() -> list[tuple[str, Path]]:
     """``(plugin, version directory)`` for every plugin cached beside this
     engine's own, ``<marketplace>/<plugin>/<version>/``: each one's copy at this
     engine's version, else its most recently installed one. Empty when the
     engine is not running from such a cache."""
     for plugin_root in Path(__file__).resolve().parents:
-        if (plugin_root / ".claude-plugin").is_dir():
+        if _is_plugin_dir(plugin_root):
             break
     else:
         return []
@@ -4398,7 +4415,7 @@ def _installed_family_plugins() -> list[tuple[str, Path]]:
     for plugin in sorted(plugin_root.parent.parent.iterdir()):
         if not plugin.is_dir():
             continue
-        installed = [v for v in plugin.iterdir() if (v / ".claude-plugin").is_dir()]
+        installed = [v for v in plugin.iterdir() if _is_plugin_dir(v)]
         same = plugin / plugin_root.name
         if same in installed:
             found.append((plugin.name, same))
